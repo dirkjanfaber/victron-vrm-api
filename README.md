@@ -8,6 +8,7 @@ retrieve the solar forecast data.
 In order to allow the node to query your site, an
 [access-token](https://vrm.victronenergy.com/profile/integrations) needs to be created
 and filled out in the configuration node.
+A *Scoped* token needs the *Installations* scope; a call outside its scope fails with *Access denied - token scope*.
 
 ## Inputs
 

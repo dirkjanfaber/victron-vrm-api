@@ -23,11 +23,11 @@ const baseFlow = [
 
 const credentials = { config1: { token: TOKEN } }
 
-function mockFetchError (status) {
+function mockFetchError (status, body = { error: 'error' }) {
   global.fetch = jest.fn().mockResolvedValue({
     ok: false,
     status,
-    text: jest.fn().mockResolvedValue(JSON.stringify({ error: 'error' }))
+    text: jest.fn().mockResolvedValue(JSON.stringify(body))
   })
 }
 
@@ -68,6 +68,11 @@ describe('Error status feedback', () => {
   it('should show "Access denied" on 403', (done) => {
     mockFetchError(403)
     expectStatusText('Access denied', done)
+  })
+
+  it('should name the token scope on a 403 insufficient_scope', (done) => {
+    mockFetchError(403, { success: false, error_code: 'insufficient_scope' })
+    expectStatusText('Access denied - token scope', done)
   })
 
   it('should show "Rate limited by API" on 429', (done) => {
