@@ -10,7 +10,8 @@
  *   - offset: hours from current hour (0 = this hour), or absolute Unix timestamp
  *   - ev: EV charging Wh (>= 0 or -1 to reset)
  *   - hp: heat pump Wh (>= 0 or -1 to reset)
- *   - base: base load Wh (>= 0); when all three provided, total is auto-computed
+ *   - base: base load Wh (>= 0); replaces the total with base + ev + hp, where
+ *     a missing ev or hp counts as 0. Not allowed with an ev or hp reset (-1).
  *
  * Raw pass-through (plain object with API keys):
  *   { vrm_consumption_fc_adj?, vrm_consum_evcs_fc_adj?, vrm_consum_hp_fc_adj? }
@@ -91,23 +92,24 @@ function buildAdjustConsumptionBody (payload, reset, nowMs) {
 
     const ts = resolveTs(entry.offset)
 
-    if (entry.ev !== undefined) {
+    // null counts as missing, as from a template with an empty field
+    if (entry.ev != null) {
       validateValue(entry.ev, 'ev')
       evEntries.push({ timestamp: ts, value: entry.ev })
     }
-    if (entry.hp !== undefined) {
+    if (entry.hp != null) {
       validateValue(entry.hp, 'hp')
       hpEntries.push({ timestamp: ts, value: entry.hp })
     }
 
-    // Auto-compute total only when all three non-reset values are provided
-    if (entry.ev !== undefined && entry.hp !== undefined && entry.base !== undefined &&
-        entry.ev !== -1 && entry.hp !== -1) {
-      validateValue(entry.base, 'base')
-      if (entry.base < 0) {
-        throw new Error('"base" must be >= 0')
+    if (entry.base != null) {
+      if (typeof entry.base !== 'number' || !Number.isFinite(entry.base) || entry.base < 0) {
+        throw new Error('"base" must be a number >= 0; use msg.reset to reset an hour')
       }
-      totalEntries.push({ timestamp: ts, value: entry.ev + entry.hp + entry.base })
+      if (entry.ev === -1 || entry.hp === -1) {
+        throw new Error('"base" cannot be combined with "ev" or "hp" set to -1')
+      }
+      totalEntries.push({ timestamp: ts, value: entry.base + (entry.ev ?? 0) + (entry.hp ?? 0) })
     }
   }
 
@@ -117,7 +119,7 @@ function buildAdjustConsumptionBody (payload, reset, nowMs) {
   if (hpEntries.length > 0) body.vrm_consum_hp_fc_adj = hpEntries
 
   if (Object.keys(body).length === 0) {
-    throw new Error('No adjustable fields in msg.payload. Provide at least one of: ev, hp (and base to set total)')
+    throw new Error('No adjustable fields in msg.payload. Provide at least one of: ev, hp, base')
   }
 
   return body

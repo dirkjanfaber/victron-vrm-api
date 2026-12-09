@@ -46,8 +46,20 @@ describe('buildAdjustConsumptionBody', () => {
       expect(body.vrm_consum_hp_fc_adj).toBeDefined()
     })
 
-    it('should not compute total when ev is -1', () => {
-      const body = buildAdjustConsumptionBody({ offset: 0, ev: -1, hp: 4000, base: 2000 }, undefined, NOW_MS)
+    it('should set total from base alone', () => {
+      const body = buildAdjustConsumptionBody({ offset: 0, base: 2000 }, undefined, NOW_MS)
+      expect(body).toEqual({ vrm_consumption_fc_adj: [{ timestamp: NOW_HOUR, value: 2000 }] })
+    })
+
+    it('should count a missing hp as 0 in the total', () => {
+      const body = buildAdjustConsumptionBody({ offset: 0, ev: 1000, base: 2000 }, undefined, NOW_MS)
+      expect(body.vrm_consumption_fc_adj).toEqual([{ timestamp: NOW_HOUR, value: 3000 }])
+      expect(body.vrm_consum_evcs_fc_adj).toEqual([{ timestamp: NOW_HOUR, value: 1000 }])
+      expect(body.vrm_consum_hp_fc_adj).toBeUndefined()
+    })
+
+    it('should reset ev without touching the total', () => {
+      const body = buildAdjustConsumptionBody({ offset: 0, ev: -1, hp: 4000 }, undefined, NOW_MS)
       expect(body.vrm_consumption_fc_adj).toBeUndefined()
       expect(body.vrm_consum_evcs_fc_adj).toEqual([{ timestamp: NOW_HOUR, value: -1 }])
       expect(body.vrm_consum_hp_fc_adj).toEqual([{ timestamp: NOW_HOUR, value: 4000 }])
@@ -130,7 +142,26 @@ describe('buildAdjustConsumptionBody', () => {
 
     it('should throw when base is negative', () => {
       expect(() => buildAdjustConsumptionBody({ offset: 0, ev: 1000, hp: 500, base: -100 }, undefined, NOW_MS))
-        .toThrow('"base" must be >= 0')
+        .toThrow('"base" must be a number >= 0; use msg.reset')
+      expect(() => buildAdjustConsumptionBody({ offset: 0, base: -1 }, undefined, NOW_MS))
+        .toThrow('"base" must be a number >= 0; use msg.reset')
+    })
+
+    it('should throw when base is not a number', () => {
+      expect(() => buildAdjustConsumptionBody({ offset: 0, ev: 1000, base: '1500' }, undefined, NOW_MS))
+        .toThrow('"base" must be a number')
+    })
+
+    it('should treat null values as missing', () => {
+      const body = buildAdjustConsumptionBody({ offset: 0, ev: 1000, base: null }, undefined, NOW_MS)
+      expect(body).toEqual({ vrm_consum_evcs_fc_adj: [{ timestamp: NOW_HOUR, value: 1000 }] })
+      const total = buildAdjustConsumptionBody({ offset: 0, ev: null, hp: null, base: 2000 }, undefined, NOW_MS)
+      expect(total).toEqual({ vrm_consumption_fc_adj: [{ timestamp: NOW_HOUR, value: 2000 }] })
+    })
+
+    it('should throw when base is combined with a reset', () => {
+      expect(() => buildAdjustConsumptionBody({ offset: 0, hp: -1, base: 2000 }, undefined, NOW_MS))
+        .toThrow('"base" cannot be combined')
     })
 
     it('should throw on empty payload array', () => {
