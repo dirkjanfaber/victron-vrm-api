@@ -288,12 +288,15 @@
                     Send <code>msg.payload</code> as a single object or array of hourly entries:<br>
                     <code>{ "offset": 2, "ev": 10500, "hp": 4000, "base": 2000 }</code><br>
                     <code>"offset"</code> is hours from the current hour (0 = now).
-                    When all three of <code>ev</code>, <code>hp</code>, and <code>base</code> are provided,
-                    the total is computed automatically. Omit any key to leave it unchanged.
-                    Use <code>-1</code> for <code>"ev"</code> or <code>"hp"</code> to reset that hour to the base forecast.
+                    <code>ev</code> and <code>hp</code> set the EV charger and heat pump forecasts; omit either to leave it unchanged.
+                    <code>base</code> replaces the total forecast with <code>base</code> + <code>ev</code> + <code>hp</code>,
+                    counting an omitted <code>ev</code> or <code>hp</code> as 0: with an EV charger or heat pump,
+                    send <code>ev</code> and <code>hp</code> in the same entry.
+                    Use <code>-1</code> for <code>"ev"</code> or <code>"hp"</code> to reset that hour to VRM's own forecast,
+                    not together with <code>base</code>.
                 </p>
                 <p style="margin-left: 102px; color: #666; max-width: 380px;">
-                    To reset hours to the base forecast, set <code>msg.reset</code> to an array of offsets
+                    To reset hours to VRM's own forecast, set <code>msg.reset</code> to an array of offsets
                     instead of using <code>msg.payload</code>:<br>
                     <code>msg.reset = [0, 1, 2]</code> (offsets from current hour)
                 </p>

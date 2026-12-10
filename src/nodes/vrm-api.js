@@ -231,8 +231,10 @@ module.exports = function (RED) {
                 statusInfo = apiService.interpretDynamicEssStatus(result.data)
               } else if (config.installations === 'post-adjust-consumption') {
                 const body = adjustConsumptionBody || {}
-                const count = (body.vrm_consumption_fc_adj || body.vrm_consum_evcs_fc_adj || body.vrm_consum_hp_fc_adj || []).length
-                const label = msg.reset !== undefined ? 'reset' : 'adjusted'
+                const entries = [body.vrm_consumption_fc_adj, body.vrm_consum_evcs_fc_adj, body.vrm_consum_hp_fc_adj]
+                  .filter(Array.isArray).flat()
+                const count = new Set(entries.map(entry => entry?.timestamp).filter(ts => ts !== undefined)).size
+                const label = msg.reset != null ? 'reset' : 'adjusted'
                 statusInfo = { text: `${count} hour${count === 1 ? '' : 's'} ${label}`, color: 'green' }
               } else if (config.api_type === 'widgets' && result.data) {
                 statusInfo = apiService.interpretWidgetsStatus(result.data, config.widgets, config.instance)
