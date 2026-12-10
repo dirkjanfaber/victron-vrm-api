@@ -27,7 +27,7 @@
 
     function checkSelectedInstallations() {
         [
-            'stats', 'gps-download', 'fetch--ess-schedules', 'post-adjust-consumption', 'post-geofence'
+            'stats', 'gps-download', 'fetch-dynamic-ess-schedules', 'post-adjust-consumption', 'post-geofence'
         ].map( x => { $('#input-'+x).hide() })
 
         const selected = $('select#node-input-installations').val()
