@@ -245,11 +245,13 @@ module.exports = function (RED) {
           node.lastValidUpdate = currentTime
           node.send(messages)
         } else {
-          const statusText = {
-            401: 'Invalid API token',
-            403: 'Access denied',
-            429: 'Rate limited by API'
-          }[result.status] || (result.status ? `Error ${result.status}` : 'No response from VRM API')
+          const statusText = result.data?.error_code === 'insufficient_scope'
+            ? 'Access denied - token scope'
+            : {
+                401: 'Invalid API token',
+                403: 'Access denied',
+                429: 'Rate limited by API'
+              }[result.status] || (result.status ? `Error ${result.status}` : 'No response from VRM API')
           node.status({ fill: 'red', shape: 'dot', text: statusText })
           const errMsg = RED.util.cloneMessage(msg)
           errMsg.payload = result.data || { error: result.error }
