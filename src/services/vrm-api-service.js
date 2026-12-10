@@ -104,6 +104,9 @@ class VRMAPIService {
     } else if (endpoint === 'post-adjust-consumption') {
       actualEndpoint = 'adjust-consumption'
       actualMethod = 'post'
+    } else if (endpoint === 'post-geofence') {
+      actualEndpoint = 'settings'
+      actualMethod = 'post'
     } else if (endpoint === 'fetch-dynamic-ess-schedules') {
       actualEndpoint = 'schedule-dynamic-ess'
       actualMethod = 'get'

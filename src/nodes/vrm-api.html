@@ -27,7 +27,7 @@
 
     function checkSelectedInstallations() {
         [
-            'stats', 'gps-download', 'fetch--ess-schedules', 'post-adjust-consumption'
+            'stats', 'gps-download', 'fetch--ess-schedules', 'post-adjust-consumption', 'post-geofence'
         ].map( x => { $('#input-'+x).hide() })
 
         const selected = $('select#node-input-installations').val()
@@ -43,6 +43,9 @@
         }
         if (selected === 'post-adjust-consumption') {
             $('#input-post-adjust-consumption').show()
+        }
+        if (selected === 'post-geofence') {
+            $('#input-post-geofence').show()
         }
 
         const apiType = $('#node-input-api_type').val();
@@ -280,6 +283,7 @@
                 <option value="patch-dynamic-ess-settings">Modify Dynamic ESS configuration</option>
                 <option value="fetch-dynamic-ess-schedules">Fetch Dynamic ESS schedules</option>
                 <option value="post-adjust-consumption">Adjust Consumption Forecast</option>
+                <option value="post-geofence">Set Geofence</option>
             </select>
         </div>
         <div id="input-post-adjust-consumption" style="display:none;">
@@ -300,6 +304,21 @@
                 <p style="margin-left: 102px; color: #888; font-style: italic; font-size: 0.9em; max-width: 380px;">
                     <code>offset</code> can also be an absolute Unix timestamp (full hours only, future only).
                     Requires Full control or Technician access on the installation.
+                </p>
+            </div>
+        </div>
+        <div id="input-post-geofence" style="display:none;">
+            <div class="form-row">
+                <p style="margin-left: 102px; color: #666; max-width: 380px;">
+                    Send <code>msg.payload</code> as a circle, with the radius in metres:<br>
+                    <code>{ "lat": 53.2, "lng": 5.64, "radius": 500 }</code><br>
+                    or as a polygon of at least 3 points, closed automatically:<br>
+                    <code>{ "coords": [{ "lat": 53.2, "lng": 5.64 }, ...] }</code><br>
+                    Both switch the geofence on; add <code>"enabled": false</code> to keep it off.
+                    <code>{ "enabled": true }</code> or <code>{ "enabled": false }</code> alone switches the stored geofence on or off.
+                </p>
+                <p style="margin-left: 102px; color: #888; font-style: italic; font-size: 0.9em; max-width: 380px;">
+                    The circle is sent as a 16-point polygon. A circle across the 180° meridian or a pole is rejected.
                 </p>
             </div>
         </div>
