@@ -7,7 +7,6 @@ module.exports = function (RED) {
 
   const { transformPriceSchedule } = require('../utils/price-schedule-transformer')
   const { buildAdjustConsumptionBody } = require('../utils/adjust-consumption-builder')
-  const { buildGeofenceSettings } = require('../utils/geofence-builder')
 
   // These attributes fetch the whole live_feed_kwh response; the status shows
   // only the selected series, as VRM's ordering of totals varies per site
@@ -85,7 +84,7 @@ module.exports = function (RED) {
 
       try {
         let result
-        let builtBody = null
+        let adjustConsumptionBody = null
 
         // Handle custom API calls (advanced usage)
         if (msg.query && /^(GET|POST|PATCH)$/i.test(msg.method)) {
@@ -113,14 +112,12 @@ module.exports = function (RED) {
                 options.parameters = buildStatsParameters(config)
               }
 
-              const buildBody = {
-                'post-adjust-consumption': () => buildAdjustConsumptionBody(msg.payload, msg.reset, Date.now()),
-                'post-geofence': () => buildGeofenceSettings(msg.payload)
-              }[config.installations]
+              let installPayload = msg.payload
 
-              if (buildBody) {
+              if (config.installations === 'post-adjust-consumption') {
                 try {
-                  builtBody = buildBody()
+                  adjustConsumptionBody = buildAdjustConsumptionBody(msg.payload, msg.reset, Date.now())
+                  installPayload = adjustConsumptionBody
                 } catch (err) {
                   node.status({ fill: 'red', shape: 'dot', text: err.message })
                   msg.payload = { error: err.message }
@@ -129,7 +126,7 @@ module.exports = function (RED) {
                 }
               }
 
-              result = await apiService.callInstallationsAPI(siteId, config.installations, 'GET', builtBody || msg.payload, options)
+              result = await apiService.callInstallationsAPI(siteId, config.installations, 'GET', installPayload, options)
               msg.topic = `installations ${config.installations}`
               break
             }
@@ -233,14 +230,14 @@ module.exports = function (RED) {
               } else if (config.installations === 'dynamic-ess-settings' && result.data) {
                 statusInfo = apiService.interpretDynamicEssStatus(result.data)
               } else if (config.installations === 'post-adjust-consumption') {
-                const body = builtBody || {}
+                const body = adjustConsumptionBody || {}
                 const entries = [body.vrm_consumption_fc_adj, body.vrm_consum_evcs_fc_adj, body.vrm_consum_hp_fc_adj]
                   .filter(Array.isArray).flat()
                 const count = new Set(entries.map(entry => entry?.timestamp).filter(ts => ts !== undefined)).size
                 const label = msg.reset != null ? 'reset' : 'adjusted'
                 statusInfo = { text: `${count} hour${count === 1 ? '' : 's'} ${label}`, color: 'green' }
-              } else if (builtBody && config.installations === 'post-geofence') {
-                statusInfo = { text: builtBody.geofenceEnabled ? 'Geofence on' : 'Geofence off', color: 'green' }
+              } else if ((config.installations === 'geofence' || config.installations === 'post-geofence') && typeof result.data?.data?.geofenceEnabled === 'boolean') {
+                statusInfo = { text: result.data.data.geofenceEnabled ? 'Geofence on' : 'Geofence off', color: 'green' }
               } else if (config.api_type === 'widgets' && result.data) {
                 statusInfo = apiService.interpretWidgetsStatus(result.data, config.widgets, config.instance)
               }
@@ -274,7 +271,7 @@ module.exports = function (RED) {
             status: result.status
           }
           if (result.method !== 'get') {
-            verboseInfo.parameters = builtBody || msg.payload
+            verboseInfo.parameters = adjustConsumptionBody || msg.payload
           }
           node.warn(verboseInfo)
         }

@@ -22,7 +22,9 @@ const flow = [
 
 const credentials = { config1: { token: 'test_token_64_characters_long_abcdef0123456789abcdef012345' } }
 
-describe('Set geofence status', () => {
+const circle = { type: 'circle', radius: 500, center: { lat: 53.2, lng: 5.64 } }
+
+describe('Geofence', () => {
   beforeEach((done) => {
     helper.startServer(done)
   })
@@ -32,14 +34,14 @@ describe('Set geofence status', () => {
     helper.stopServer(done)
   })
 
-  function send (payload, onOutput) {
+  function send (installations, payload, answer, onOutput) {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      text: jest.fn().mockResolvedValue(JSON.stringify({ success: true }))
+      text: jest.fn().mockResolvedValue(JSON.stringify(answer))
     })
 
-    helper.load([configNode, vrmApiNode], flow, credentials, () => {
+    helper.load([configNode, vrmApiNode], [{ ...flow[0] }, { ...flow[1], installations }, flow[2]], credentials, () => {
       const vrmNode = helper.getNode('vrm1')
       helper.getNode('helper1').on('input', (msg) => onOutput(msg, vrmNode.status.args.map(a => a[0]).pop()))
       vrmNode.receive({ payload })
@@ -47,19 +49,19 @@ describe('Set geofence status', () => {
   }
 
   it.each([
-    [{ lat: 53.2, lng: 5.64, radius: 500 }, 'Geofence on'],
-    [{ enabled: true }, 'Geofence on'],
-    [{ enabled: false }, 'Geofence off']
-  ])('should POST %j to settings and show "%s"', (payload, text, done) => {
-    send(payload, (msg, status) => {
+    ['geofence', 'GET', undefined, { geofence: circle, geofenceEnabled: true }, 'Geofence on'],
+    ['post-geofence', 'POST', { geofence: circle, geofenceEnabled: true }, { geofence: circle, geofenceEnabled: true }, 'Geofence on'],
+    ['post-geofence', 'POST', { geofenceEnabled: false }, { geofence: circle, geofenceEnabled: false }, 'Geofence off'],
+    ['post-geofence', 'POST', { geofence: null, geofenceEnabled: false }, { geofence: null, geofenceEnabled: false }, 'Geofence off']
+  ])('%s should %s %j to the geofence endpoint', (installations, method, payload, data, text, done) => {
+    const answer = { success: true, idSite: 102195, data }
+    send(installations, payload, answer, (msg, status) => {
       try {
         const [url, options] = global.fetch.mock.calls[0]
-        expect(url).toMatch(/\/installations\/102195\/settings$/)
-        expect(options.method).toBe('POST')
-        const body = JSON.parse(options.body)
-        expect(body.geofenceEnabled).toBe(text === 'Geofence on')
-        expect('geofence' in body).toBe('radius' in payload)
-        expect(msg.payload).toEqual({ success: true })
+        expect(url).toMatch(/\/installations\/102195\/geofence$/)
+        expect(options.method).toBe(method)
+        expect(options.body && JSON.parse(options.body)).toEqual(payload)
+        expect(msg.payload).toEqual(answer)
         expect(status).toEqual({ fill: 'green', shape: 'dot', text })
         done()
       } catch (err) {
@@ -86,20 +88,6 @@ describe('Set geofence status', () => {
         }
       })
       vrmNode.receive({ query: 'users/me', method: 'GET' })
-    })
-  })
-
-  it('should show a validation error without calling VRM', (done) => {
-    send({ lat: 0, lng: 0, radius: -1 }, (msg, status) => {
-      try {
-        const message = '"radius" must be a number of metres above 0, got -1'
-        expect(global.fetch).not.toHaveBeenCalled()
-        expect(msg.payload).toEqual({ error: message })
-        expect(status).toEqual({ fill: 'red', shape: 'dot', text: message })
-        done()
-      } catch (err) {
-        done(err)
-      }
     })
   })
 })
