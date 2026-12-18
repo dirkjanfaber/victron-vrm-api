@@ -3,7 +3,7 @@ get:
   summary: Return user invitations
   description: Retrieves the installation group and teams invites of a specific user
   tags:
-    - Users
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser

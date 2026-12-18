@@ -3,7 +3,7 @@ get:
   summary: Basic information about logged in user
   description: Retrieves id, name, email and country of the user that is currently logged in
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   responses:

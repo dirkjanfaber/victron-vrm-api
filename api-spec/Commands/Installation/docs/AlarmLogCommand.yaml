@@ -11,7 +11,7 @@ get:
 
     Filtering by fault type, affected phase or device is done client-side using the `type`, `description`, `instance` and `device` fields of the response. The underlying attribute code (e.g. `agl` for grid lost, `aPr` for phase rotation, `meHV` / `meLV` for high / low voltage, `iE` for inverter error) is identified by `idDataAttribute` and reflected in `description` / `nameEnum`.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

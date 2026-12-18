@@ -4,7 +4,7 @@ post:
   description: |-
     Updates the access levels for one or more pending invitations on a specific installation. The `email` and `accessLevel` arrays must have matching indices. Only invites that already exist for the installation are updated. Requires full control or technician access on the installation.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

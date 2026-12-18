@@ -1,5 +1,7 @@
 get:
   summary: Retrieve filtered and sorted attributes
+  tags:
+    - Data & Statistics
   description: Returns a JSON object of attributes with `idDataAttribute` as string keys. Filters out `targetTable`, `idDeviceType`, and `idDataAttribute` fields.
   responses:
     '200':

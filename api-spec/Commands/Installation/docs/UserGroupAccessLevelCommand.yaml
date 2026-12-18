@@ -4,7 +4,7 @@ post:
   description: |-
     Updates the access level for a user group on the specified installation. If `accessLevel` is set to `null`, the user group is unlinked from the installation entirely. Requires full control or technician access on the installation.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

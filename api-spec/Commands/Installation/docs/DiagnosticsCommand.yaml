@@ -3,7 +3,7 @@ get:
   summary: Diagnostic data for an installation
   description: Retrieves log data for an installation. This endpoint is only accessible to users with access to the installation.
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

@@ -12,7 +12,7 @@ post:
     because keycloak can only be asked to end all of a user's sessions. The current JWT stays
     valid but can no longer be refreshed, so the current device is logged out once it expires.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser

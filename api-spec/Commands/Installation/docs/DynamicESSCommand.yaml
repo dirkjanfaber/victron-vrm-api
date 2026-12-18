@@ -4,7 +4,7 @@ get:
     Retrieves installation data for the Dynamic ESS scheduler, including vehicle information,
     historical data, and settings needed for optimal charging scheduling.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path

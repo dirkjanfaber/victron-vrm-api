@@ -2,7 +2,7 @@ get:
   summary: Dynamic ESS configuration
   description:
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: id
       in: path
@@ -86,7 +86,7 @@ post:
   summary: Dynamic ESS configuration
   description:
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: id
       in: path

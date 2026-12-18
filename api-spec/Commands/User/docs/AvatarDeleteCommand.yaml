@@ -6,7 +6,7 @@ post:
     derived from the user's email address. The request succeeds when no custom avatar is set.
     Users may only remove their own avatar.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   responses:

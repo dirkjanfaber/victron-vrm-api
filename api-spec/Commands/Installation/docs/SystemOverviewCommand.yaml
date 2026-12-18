@@ -3,7 +3,7 @@ get:
   summary: Connected devices for a given installation
   description: Retrieves a list of devices to which are connected to this installation. This endpoint is only accessible to users with access to the installation.
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

@@ -1,0 +1,134 @@
+get:
+  operationId: users/idUser/diagnostics
+  summary: Diagnostic data for all installations of a user
+  description: |-
+    Retrieves the most recent logged value of the requested data attributes, for every installation of the user at once. Use this instead of calling [/installations/{idSite}/diagnostics](/operations/installations/idSite/diagnostics) for each installation separately.
+
+    Only installations on which the user has full control are included. Normal users can only retrieve data for their own user id, admins for all users.
+
+    At least one attribute has to be requested, using `attributeIds[]`, `attributeCodes[]` or both. The available attributes can be found using `/data-attributes`.
+  tags:
+    - Data & Statistics
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - name: idUser
+      description: User id.
+      in: path
+      required: true
+      schema:
+        type: string
+    - name: attributeIds[]
+      description: Data attribute id's for which to retrieve the last value, repeated for each attribute.
+      in: query
+      required: false
+      schema:
+        type: integer
+    - name: attributeCodes[]
+      description: Data attribute codes for which to retrieve the last value, repeated for each attribute. Unknown codes are ignored.
+      in: query
+      required: false
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Successfully retrieved diagnostic data.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                description: True if the request was successful.
+                type: boolean
+              records:
+                description: The last logged values, grouped by installation id. Installations without data for the requested attributes are left out. An empty array if there is no data at all.
+                type: object
+                additionalProperties:
+                  description: The last logged values for a single installation, keyed by its installation id.
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      timestamp:
+                        description: Timestamp at which this data was logged.
+                        type: integer
+                      Device:
+                        description: Logging device name.
+                        type: string
+                      instance:
+                        description: Log data instance.
+                        type: integer
+                      idDataAttribute:
+                        description: Log data attribute id.
+                        type: integer
+                      description:
+                        description: Log data description.
+                        type: string
+                      code:
+                        description: Data attribute code.
+                        type: string
+                      formattedValue:
+                        description: Log data value formatted as a string, including the unit if applicable.
+                        type: string
+                      rawValue:
+                        description: Log data raw value.
+                        type:
+                          - string
+                          - integer
+                          - number
+                    required:
+                      - timestamp
+                      - Device
+                      - instance
+                      - idDataAttribute
+                      - description
+                      - code
+                      - formattedValue
+                      - rawValue
+            required:
+              - success
+              - records
+          examples:
+            success:
+              summary: Battery state of charge and voltage for two installations.
+              value:
+                success: true
+                records:
+                  '1234':
+                    - timestamp: 1764932400
+                      Device: Battery Monitor
+                      instance: 258
+                      idDataAttribute: 51
+                      description: State of charge
+                      code: SOC
+                      formattedValue: 87.0 %
+                      rawValue: 87
+                    - timestamp: 1764932400
+                      Device: Battery Monitor
+                      instance: 258
+                      idDataAttribute: 47
+                      description: Voltage
+                      code: V
+                      formattedValue: 52.31 V
+                      rawValue: 52.31
+                  '5678':
+                    - timestamp: 1764932385
+                      Device: Battery Monitor
+                      instance: 512
+                      idDataAttribute: 51
+                      description: State of charge
+                      code: SOC
+                      formattedValue: 100.0 %
+                      rawValue: 100
+    '400':
+      description: No (known) attributes were requested.
+      content:
+        application/json:
+          schema:
+            $ref: '../../../docs/components.yaml#/components/schemas/generalError'
+    '403':
+      description: Not authorized to get diagnostic data for this user.
+      content:
+        application/json:
+          schema:
+            $ref: '../../../docs/components.yaml#/components/schemas/generalError'

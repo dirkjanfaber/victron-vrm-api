@@ -4,7 +4,7 @@ post:
   description: |-
     Updates the access levels for one or more users on a specific installation. The `idUser` and `accessLevel` arrays must have matching indices. The update is rejected if it would leave the installation with no admin (access level 1) users. Requires full control or technician access on the installation.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
