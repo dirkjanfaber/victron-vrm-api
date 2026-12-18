@@ -2,7 +2,7 @@ post:
   summary: Invite user to installation
   description: Sends an invitation to a user to gain access to a specific installation.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

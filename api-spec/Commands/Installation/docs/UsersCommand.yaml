@@ -3,7 +3,7 @@ get:
   summary: Get installation users
   description: Returns all users, pending invites, pending access requests, user groups, and site groups linked to a specific installation. Users with full control or technician access see all members; monitoring-level users only see their own membership.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

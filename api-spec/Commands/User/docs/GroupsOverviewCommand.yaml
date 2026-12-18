@@ -3,7 +3,7 @@ get:
   summary: Return the teams and installation groups of a user
   description: Lists the teams and installation groups the user is part of, each with the ids of its installations.
   tags:
-    - Users
+    - Finding Installations
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser

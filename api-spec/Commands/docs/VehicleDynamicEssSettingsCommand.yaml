@@ -3,7 +3,7 @@ get:
   description: |
     Retrieves Dynamic ESS settings for a specific vehicle.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path
@@ -44,7 +44,7 @@ post:
     Note: If isTargetSocEditable is false (car reports target SOC via Enode),
     setting targetSOC will be rejected.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path
@@ -90,7 +90,7 @@ put:
     Note: If isTargetSocEditable is false (car reports target SOC via Enode),
     setting targetSOC will be rejected.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path
@@ -136,7 +136,7 @@ patch:
     Note: If isTargetSocEditable is false (car reports target SOC via Enode),
     setting targetSOC will be rejected.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path
@@ -180,7 +180,7 @@ delete:
   description: |
     Deletes Dynamic ESS settings for a specific vehicle.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path

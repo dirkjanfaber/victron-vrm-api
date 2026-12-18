@@ -2,7 +2,7 @@ post:
   summary: Set favorite
   description: Mark or unmark a site as favorite
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

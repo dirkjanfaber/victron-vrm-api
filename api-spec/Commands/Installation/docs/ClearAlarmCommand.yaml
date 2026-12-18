@@ -3,7 +3,7 @@ post:
   summary: Clear alarm
   description: Clears alarms and marks them as cleared by the user in Event Logs.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

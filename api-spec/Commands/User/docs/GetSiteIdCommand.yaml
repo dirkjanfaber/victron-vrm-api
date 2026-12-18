@@ -3,7 +3,7 @@ post:
   summary: Returns site id given site identifier 
   description: Retrieves the site id from user's installations given site identifier. Admins can retrieve any installation.
   tags:
-    - Users
+    - Finding Installations
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   requestBody:

@@ -2,7 +2,7 @@ post:
   summary: Reset installation forecasts
   description: Logs the current timestamp with the resetType in influx. The forecasting model then ingores all data before this timestamp, effectively treating the installation as if it's a new one
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -49,7 +49,7 @@ get:
   summary: Retrieves the timestamp of the last forecasts reset
   description: Queries influx for the last time the forecasts for this installation were reset. Returns either the timestamp, or 0 if the forecasts were never reset.
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

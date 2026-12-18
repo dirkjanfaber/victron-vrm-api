@@ -3,7 +3,7 @@ delete:
   summary: Revoke an access token for a user.
   description: Revokes one or more personal access token for a user.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser

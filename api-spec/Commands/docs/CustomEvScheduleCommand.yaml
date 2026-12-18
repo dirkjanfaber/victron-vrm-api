@@ -10,7 +10,7 @@ post:
     Note: If the car reports its own target SOC via Enode (isTargetSocEditable is false),
     the targetSoc parameter will be rejected.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path

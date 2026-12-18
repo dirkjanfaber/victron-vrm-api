@@ -1,0 +1,286 @@
+get:
+  operationId: installations/idSite/geofence
+  summary: Get the geofence of an installation
+  description: |-
+    Returns the geofence shape of an installation and whether the geofence is enabled.
+
+    Every user with access to the installation can read it.
+  tags:
+    - Installation Management
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - $ref: '#/components/parameters/idSite'
+  responses:
+    '200':
+      $ref: '#/components/responses/geofence'
+    '403':
+      description: The user has no access to this installation.
+    '404':
+      description: Installation not found.
+delete:
+  operationId: installations/idSite/geofence/delete
+  summary: Clear the geofence of an installation
+  description: |-
+    Removes the geofence shape of an installation and switches the geofence off. Succeeds as well when the installation has no geofence.
+
+    The authenticated user needs permission to change the settings of the installation.
+  tags:
+    - Installation Management
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - $ref: '#/components/parameters/idSite'
+  responses:
+    '200':
+      $ref: '#/components/responses/geofence'
+    '403':
+      description: The user is not allowed to change the settings of this installation.
+    '404':
+      description: Installation not found.
+post:
+  operationId: installations/idSite/geofence/update
+  summary: Set the geofence of an installation
+  description: |-
+    Sets the geofence shape of an installation, switches the geofence on or off, or both. Send at least one of `geofence` and `geofenceEnabled`; a field that is left out keeps its current value.
+
+    When the geofence is enabled, an alarm is raised as soon as the installation reports a GPS position outside the shape.
+
+    The authenticated user needs permission to change the settings of the installation.
+  tags:
+    - Installation Management
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - $ref: '#/components/parameters/idSite'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            geofence:
+              description: The geofence shape, as a JSON object. Send `null` to remove the shape.
+              oneOf:
+                - $ref: '#/components/schemas/polygon'
+                - $ref: '#/components/schemas/circle'
+                - $ref: '#/components/schemas/rectangle'
+                - type: 'null'
+            geofenceEnabled:
+              description: Whether the geofence is enabled. It cannot be enabled while the installation has no geofence shape.
+              type: boolean
+        examples:
+          polygon:
+            summary: Set a polygon and enable the geofence.
+            value:
+              geofence:
+                type: polygon
+                coords:
+                  - lng: 6.4867
+                    lat: 53.2619
+                  - lng: 6.5420
+                    lat: 53.2216
+                  - lng: 6.4853
+                    lat: 53.2709
+                  - lng: 6.4867
+                    lat: 53.2619
+              geofenceEnabled: true
+          circle:
+            summary: Set a circle with a radius of 2.5 km.
+            value:
+              geofence:
+                type: circle
+                radius: 2500
+                center:
+                  lng: 6.5420
+                  lat: 53.2216
+          rectangle:
+            summary: Set a rectangle by its north-east and south-west corners.
+            value:
+              geofence:
+                type: rectangle
+                coords:
+                  northeast:
+                    lng: 6.7085
+                    lat: 53.2804
+                  southwest:
+                    lng: 6.4249
+                    lat: 53.1418
+          disable:
+            summary: Switch the geofence off and keep the shape.
+            value:
+              geofenceEnabled: false
+          remove:
+            summary: Remove the shape and switch the geofence off.
+            value:
+              geofence: null
+              geofenceEnabled: false
+  responses:
+    '200':
+      $ref: '#/components/responses/geofence'
+    '403':
+      description: The user is not allowed to change the settings of this installation.
+    '404':
+      description: Installation not found.
+    '422':
+      description: The request body is not a JSON object, or a value failed validation.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                description: False as the request was unsuccessful.
+                type: boolean
+              error_code:
+                description: "`validation_error` when a value failed validation, `invalid_request` when the body is not a JSON object."
+                type: string
+              errors:
+                description: For a `validation_error`, the validation message per field, for example `[geofence][coords][0][lat]`. For an `invalid_request`, a list of messages.
+                oneOf:
+                  - type: object
+                    additionalProperties:
+                      type: string
+                  - type: array
+                    items:
+                      type: string
+            required:
+              - success
+              - error_code
+              - errors
+          examples:
+            validation_error:
+              summary: A latitude outside the valid range.
+              value:
+                success: false
+                error_code: validation_error
+                errors:
+                  '[geofence][coords][0][lat]': This value should be between -90 and 90.
+components:
+  parameters:
+    idSite:
+      name: idSite
+      description: Installation ID
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    geofence:
+      description: The geofence of the installation.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                description: True if the request was successful.
+                type: boolean
+              idSite:
+                description: ID of the installation.
+                type: integer
+              data:
+                description: The current geofence of the installation, after the change if the request made one.
+                type: object
+                properties:
+                  geofence:
+                    description: The stored geofence shape, or `null` if the installation has none. A polygon is returned closed.
+                    oneOf:
+                      - $ref: '#/components/schemas/polygon'
+                      - $ref: '#/components/schemas/circle'
+                      - $ref: '#/components/schemas/rectangle'
+                      - type: 'null'
+                  geofenceEnabled:
+                    description: Whether the geofence is enabled.
+                    type: boolean
+                required:
+                  - geofence
+                  - geofenceEnabled
+            required:
+              - success
+              - idSite
+              - data
+  schemas:
+    point:
+      type: object
+      properties:
+        lng:
+          description: Longitude in decimal degrees.
+          type: number
+          minimum: -180
+          maximum: 180
+        lat:
+          description: Latitude in decimal degrees.
+          type: number
+          minimum: -90
+          maximum: 90
+      required:
+        - lng
+        - lat
+      additionalProperties: false
+    polygon:
+      type: object
+      properties:
+        id:
+          description: Optional identifier. It is stored with the shape and has no effect.
+          type: string
+        type:
+          type: string
+          enum:
+            - polygon
+        coords:
+          description: The corners of the polygon, in order. The last point may repeat the first; if it does not, the polygon is closed when it is stored.
+          type: array
+          minItems: 3
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/point'
+      required:
+        - type
+        - coords
+      additionalProperties: false
+    circle:
+      type: object
+      properties:
+        id:
+          description: Optional identifier. It is stored with the shape and has no effect.
+          type: string
+        type:
+          type: string
+          enum:
+            - circle
+        radius:
+          description: Radius in metres.
+          type: number
+          exclusiveMinimum: 0
+        center:
+          $ref: '#/components/schemas/point'
+      required:
+        - type
+        - radius
+        - center
+      additionalProperties: false
+    rectangle:
+      type: object
+      properties:
+        id:
+          description: Optional identifier. It is stored with the shape and has no effect.
+          type: string
+        type:
+          type: string
+          enum:
+            - rectangle
+        coords:
+          description: The north-east and south-west corners of the rectangle.
+          type: object
+          properties:
+            northeast:
+              $ref: '#/components/schemas/point'
+            southwest:
+              $ref: '#/components/schemas/point'
+          required:
+            - northeast
+            - southwest
+          additionalProperties: false
+      required:
+        - type
+        - coords
+      additionalProperties: false
