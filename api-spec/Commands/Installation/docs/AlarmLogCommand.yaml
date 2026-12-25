@@ -11,7 +11,7 @@ get:
 
     Filtering by fault type, affected phase or device is done client-side using the `type`, `description`, `instance` and `device` fields of the response. The underlying attribute code (e.g. `agl` for grid lost, `aPr` for phase rotation, `meHV` / `meLV` for high / low voltage, `iE` for inverter error) is identified by `idDataAttribute` and reflected in `description` / `nameEnum`.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -137,10 +137,30 @@ components:
           type: string
           example: "Multi"
         customName:
-          description: User-assigned name for the device, when set.
+          description: User-assigned name for the device, when set. This is the name the device had when the alarm was raised; for entries logged before that name was stored, the current name of the device is returned.
           type: [string, "null"]
           example: "Inverter A"
         nameEnum:
           description: For enum-based alarms, the human-readable name of the triggering enum value.
           type: [string, "null"]
           example: "Alarm"
+        productId:
+          description: Product id of the device that raised the alarm, as it was when the alarm was raised. Only returned for users with technician or full control access to the installation, and for VRM admins.
+          type: [string, "null"]
+          example: "A051"
+        firmwareVersion:
+          description: Firmware version of the device when the alarm was raised. Only returned for users with technician or full control access to the installation, and for VRM admins.
+          type: [string, "null"]
+          example: "v1.63"
+        serialNumber:
+          description: Serial number of the device that raised the alarm. Only returned for users with technician or full control access to the installation, and for VRM admins.
+          type: [string, "null"]
+          example: "HQ2132ABCDE"
+        venusVersion:
+          description: Venus OS version of the GX device when the alarm was raised. Only returned for users with technician or full control access to the installation, and for VRM admins.
+          type: [string, "null"]
+          example: "v3.55"
+        gatewayProductId:
+          description: Product id of the GX device when the alarm was raised. Only returned for users with technician or full control access to the installation, and for VRM admins.
+          type: [string, "null"]
+          example: "C00A"

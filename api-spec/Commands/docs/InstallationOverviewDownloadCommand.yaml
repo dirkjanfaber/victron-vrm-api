@@ -3,7 +3,7 @@ post:
   summary: Download installation overview
   description: Fetches a customized overview of installations with specified columns, site IDs, and settings. The response can be either JSON or an XLSX file depending on the `jsonResponse` parameter.
   tags:
-    - Installations
+    - Finding Installations
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   requestBody:

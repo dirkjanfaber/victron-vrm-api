@@ -3,7 +3,7 @@ get:
   summary: All installations/sites for a given user
   description: Retrieves a list of installations to which the user is connected. Normal users can only retrieve their own installations, dealers only those of their linked customers and admins those of all users.
   tags:
-    - Users
+    - Finding Installations
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser

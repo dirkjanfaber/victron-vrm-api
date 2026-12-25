@@ -4,7 +4,7 @@ get:
   deprecated: true
   description: Retrieves a base64 encoded string containing the specified installation data, in the specified format.
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

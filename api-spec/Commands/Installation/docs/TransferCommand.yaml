@@ -12,7 +12,7 @@ post:
 
     **This call does not reboot the GX device.** It only re-links the installation to the replacement device. If you use this endpoint, reboot the replacement GX yourself afterwards so it reloads its VRM connection settings. The VRM UI wizard may do this reboot for you; this endpoint does not.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

@@ -3,7 +3,7 @@ get:
   summary: Return user invitations
   description: Retrieves the installation group and teams invites of a specific user
   tags:
-    - Users
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser
@@ -122,6 +122,41 @@ get:
                       idUser:
                         type: number
                         description: Id of the user requesting access.
+                        example: 5678
+                      inviteTimestamp:
+                        type: number
+                        description: Moment when the request was created.
+                        example: 1752046191
+                  requestsSiteGroupLinks:
+                    description: Requests to link an installation to an installation group the user is admin of, awaiting approval.
+                    properties:
+                      idSite:
+                        type: number
+                        description: Id of the installation.
+                        example: 4321
+                      idSiteGroup:
+                        type: number
+                        description: Id of the installation group.
+                        example: 1234
+                      installationName:
+                        type: string
+                        description: Name of the installation.
+                        example: "Main Site"
+                      siteGroupName:
+                        type: string
+                        description: Name of the installation group.
+                        example: "My Group"
+                      inviteeName:
+                        type: string
+                        description: Name of the user who requested the link.
+                        example: "Jane Doe"
+                      inviteeEmail:
+                        type: string
+                        description: Email of the user who requested the link.
+                        example: "jane@example.com"
+                      idUser:
+                        type: number
+                        description: Id of the user who requested the link.
                         example: 5678
                       inviteTimestamp:
                         type: number

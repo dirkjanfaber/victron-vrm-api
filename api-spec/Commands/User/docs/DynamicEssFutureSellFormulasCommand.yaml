@@ -1,0 +1,118 @@
+get:
+  operationId: users/idUser/dynamic-ess-future-sell-formulas
+  summary: Return the Dutch Dynamic ESS sites with their sell price formulas
+  description: Lists the Dutch Dynamic ESS sites the user can edit, with the active sell price formula and the future sell price formula.
+  tags:
+    - Users
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - name: idUser
+      description: Id of the user
+      in: path
+      required: true
+      schema:
+        type: number
+  responses:
+    '200':
+      description: Successfully retrieved the sites.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              records:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    idSite:
+                      type: number
+                      example: 1
+                    name:
+                      type: string
+                      example: "Home"
+                    sellPriceFormula:
+                      type: string
+                      nullable: true
+                      example: "p + 0.1"
+                    sellPriceFormulaSchedule:
+                      description: Time of day sell formulas as a JSON string. When set, it is used instead of sellPriceFormula.
+                      type: string
+                      nullable: true
+                      example: '[{"days":[0,1,2,3,4,5,6],"schedule":[{"from":"00:00","to":"00:00","formula":"p"}]}]'
+                    futureSellPriceFormula:
+                      type: string
+                      nullable: true
+                      example: "p - 0.02"
+                    futureSellPriceFormulaStartDate:
+                      description: Date the future formula becomes active (YYYY-MM-DD). Kept after the formula is applied. Null when never scheduled.
+                      type: string
+                      nullable: true
+                      example: "2027-01-01"
+post:
+  operationId: users/idUser/dynamic-ess-future-sell-formulas/save
+  summary: Save the future sell price formula for many sites
+  description: Saves the future sell price formula for each given site. Edit rights, the Dutch Dynamic ESS check and the formula check apply per site. A failing site does not block the others. An empty formula clears the future formula.
+  tags:
+    - Users
+  parameters:
+    - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
+    - name: idUser
+      description: Id of the user
+      in: path
+      required: true
+      schema:
+        type: number
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - formulas
+          properties:
+            formulas:
+              type: array
+              maxItems: 500
+              items:
+                type: object
+                properties:
+                  idSite:
+                    type: number
+                    example: 1
+                  futureSellPriceFormula:
+                    type: string
+                    nullable: true
+                    example: "p - 0.02"
+  responses:
+    '200':
+      description: The request was processed. Check each record for the result of its site.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+              records:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    idSite:
+                      type: number
+                      example: 2
+                    success:
+                      type: boolean
+                      example: false
+                    errors:
+                      type: array
+                      description: Translated validation messages for an invalid formula. One of `access.denied`, `not.dutch.grid.sell.site`, `future.sell.price.formula.start.date.passed` or `missing_required_fields` for the other failures.
+                      items:
+                        type: string
+                      example: ["not.dutch.grid.sell.site"]
+    '422':
+      description: The formulas list is too large (more than 500) or contains an entry that is not an object. Error code `invalid_parameters_error`.

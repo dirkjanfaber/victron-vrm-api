@@ -2,7 +2,7 @@ get:
   summary: Dynamic ESS configuration
   description:
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: id
       in: path
@@ -30,7 +30,8 @@ get:
                 $ref: '#/components/schemas/DynamicEssConfiguration'
               vehicle_data:
                 description: |
-                  Map of VIN to per-vehicle DESS data, keyed by Vehicle Identification Number.
+                  Map of idVehicle to per-vehicle DESS data, keyed by vehicle ID (unique per site; several
+                  vehicles may share a VIN).
                   Each entry exposes both `defaults` (the user's stored values, source of truth
                   for the Settings page form when editable) and `effective` (the values currently
                   in force, taking session overrides and evts into account).
@@ -86,7 +87,7 @@ post:
   summary: Dynamic ESS configuration
   description:
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: id
       in: path
@@ -119,7 +120,8 @@ post:
                 $ref: '#/components/schemas/DynamicEssConfiguration'
               vehicle_data:
                 description: |
-                  Map of VIN to per-vehicle DESS data, keyed by Vehicle Identification Number.
+                  Map of idVehicle to per-vehicle DESS data, keyed by vehicle ID (unique per site; several
+                  vehicles may share a VIN).
                   Each entry exposes both `defaults` (the user's stored values, source of truth
                   for the Settings page form when editable) and `effective` (the values currently
                   in force, taking session overrides and evts into account).
@@ -307,6 +309,17 @@ components:
           type: string
           description: A formula to apply to the raw dynamic energy prices, where p is the raw price.
           example: 1.21*p+0.04
+        futureSellPriceFormula:
+          type: string
+          nullable: true
+          description: Sell price formula that replaces `sellPriceFormula` on the start date. Dutch sites only. An empty value clears it and its start date.
+          example: p - 0.02
+        futureSellPriceFormulaStartDate:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Date the future sell price formula becomes active (YYYY-MM-DD). Kept after the formula is applied. Null when never scheduled. Ignored when sent.
+          example: '2027-01-01'
         sellPriceType:
           type: number
           enum: [0, 1]
@@ -329,17 +342,24 @@ components:
       description: |
         Per-vehicle DESS data. Stored fields (targetSOC, handOffTime, optimalChargingEnabled,
         chargeNowTriggeredAt) are absent when no vehicleDessSettings row exists for the
-        vehicle on this site — only `idVehicle`, `instance`, `defaults`, `effective`, and
-        the EV-attribute fields are guaranteed to be present.
+        vehicle on this site — only `idVehicle`, `VIN`, `instance`, `isNodeRed`, `defaults`,
+        `effective`, and the EV-attribute fields are guaranteed to be present.
       type: object
       properties:
         idVehicle:
           description: The unique identifier of the vehicle.
           type: string
+        VIN:
+          description: The Vehicle Identification Number.
+          type: string
+          nullable: true
         instance:
           description: The Electric Vehicle (EV) instance.
           type: integer
           nullable: true
+        isNodeRed:
+          description: Whether the vehicle is published from Node-RED on the GX device. These vehicles don't need the EV integration feature.
+          type: boolean
         targetSOC:
           description: The user's stored default target SOC (only present when a vehicleDessSettings row exists).
           type: integer

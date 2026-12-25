@@ -3,7 +3,7 @@ post:
   summary: Adds a new site
   description: Adds a new site to the user. An email will be sent when the procedure is done.
   tags:
-    - Users
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   requestBody:
