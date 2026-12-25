@@ -10,7 +10,7 @@ post:
     hold up to 100 images. Upload one file per request; requires Full Control or Technician
     access to the installation.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

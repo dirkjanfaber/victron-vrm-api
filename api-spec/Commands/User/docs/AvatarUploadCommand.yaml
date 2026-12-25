@@ -6,7 +6,7 @@ post:
     and stored at 256x256. A custom avatar takes precedence over the Gravatar image that is otherwise
     derived from the user's email address. Users may only set their own avatar.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
   requestBody:

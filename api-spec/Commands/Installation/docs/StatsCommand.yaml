@@ -4,7 +4,7 @@ components:
       operationId: installations/idSite/stats
       summary: Installation stats
       tags:
-        - Installations
+        - Data & Statistics
       description: |
         Retrieves installation stats for the specified period, or one day if none specified. If the datatype is set to custom, one or more attributes can be provided using the attributeCodes[] parameter.
 

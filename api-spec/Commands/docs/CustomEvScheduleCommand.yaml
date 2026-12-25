@@ -10,7 +10,7 @@ post:
     Note: If the car reports its own target SOC via Enode (isTargetSocEditable is false),
     the targetSoc parameter will be rejected.
   tags:
-    - Installations
+    - Dynamic ESS & EV Charging
   parameters:
     - name: idSite
       in: path
@@ -42,7 +42,7 @@ post:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
     '422':
-      description: Validation error - invalid parameters.
+      description: Validation error - invalid parameters (`invalid_parameters_error`), EV charger offline or unknown (`evcs_unavailable`), or vehicle offline or unknown (`ev_unavailable`).
       content:
         application/json:
           schema:

@@ -2,7 +2,7 @@ get:
   summary: Get installation tags
   description: Tags for an installation, grouped by source. Optionally filter by source using the `filter` query parameter.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -52,7 +52,7 @@ put:
   summary: Add installation tag
   description: Add tag for an installation.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -121,7 +121,7 @@ delete:
   summary: Remove installation tag
   description: Remove tag for an installation.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

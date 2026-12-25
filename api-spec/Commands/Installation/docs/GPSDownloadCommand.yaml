@@ -3,7 +3,7 @@ get:
   summary: GPS tracks for an installation
   description: Retrieves GPS tracks for an installation as a KML file.
   tags:
-    - Installations
+    - Data & Statistics
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

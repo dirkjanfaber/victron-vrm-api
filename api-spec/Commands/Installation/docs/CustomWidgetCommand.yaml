@@ -2,7 +2,7 @@ get:
   summary: Get Custom Widgets
   description: Get a custom widget
   tags:
-    - Installations
+    - Custom Widgets
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -42,7 +42,7 @@ post:
   summary: Create Custom Widget
   description: Create a custom widget
   tags:
-    - Installations
+    - Custom Widgets
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -103,7 +103,7 @@ patch:
   summary: Update Custom Widget
   description: Update a custom widget
   tags:
-    - Installations
+    - Custom Widgets
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -157,7 +157,7 @@ delete:
   summary: Delete Custom Widget
   description: Delete a custom widget
   tags:
-    - Installations
+    - Custom Widgets
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

@@ -7,7 +7,7 @@ get:
 
     An empty `alarms: []` array here simply means no alarm rules have been configured for the installation; it does not mean that no faults have occurred.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -63,7 +63,7 @@ post:
   description: Adds an alarm to an installation. Note that there are two different types of alarms; alarms on enums and alarms on numbers (floats).
     Note that for floats the AlarmEnabled and NotifyAfterSeconds use PascalCase and for enums they use camelCase. You'll get a warning if the wrong case is used.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -183,7 +183,7 @@ delete:
   summary: Delete Alarm 
   description: Deletes an alarm already linked to an installation.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite
@@ -233,7 +233,7 @@ put:
   description: Edits an alarm already linked to an installation. Note that there are two different types of alarms; alarms on enums and alarms on numbers (floats).
     Note that for floats the AlarmEnabled and NotifyAfterSeconds use PascalCase and for enums they use camelCase. You'll get a warning if the wrong case is used.
   tags:
-    - Installations
+    - Alarms
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

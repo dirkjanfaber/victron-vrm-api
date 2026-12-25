@@ -4,7 +4,7 @@ post:
   description: |-
     Removes a specific user's access to an installation. The authenticated user must have full control or technician access to remove others. A user may always remove themselves. The last admin on an installation cannot be removed.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

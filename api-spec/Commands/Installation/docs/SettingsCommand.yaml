@@ -3,7 +3,7 @@ post:
   summary: Update settings for a specific installation
   description: Allows the user to modify settings related to a specific installation identified by its ID. You can send one or more of the fields you want to update at once.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - name: id
       in: path
@@ -34,11 +34,25 @@ post:
               type: boolean
               description: Indicates if the no data alarm is active.
             geofence:
-              type: object
-              description: Geofence settings for the installation.
+              deprecated: true
+              type:
+                - 'null'
+                - string
+              description: |
+                Deprecated: use `POST /installations/{idSite}/geofence`, which takes the geofence as a JSON object and validates it.
+
+                The geofence, as a JSON-encoded string (not a nested JSON object). Send `null` to remove it.
+
+                Format: `{"id":"geofence","type":"polygon","coords":[{"lng":6.4867,"lat":53.2619},{"lng":6.5420,"lat":53.2216},{"lng":6.4853,"lat":53.2709},{"lng":6.4867,"lat":53.2619}]}`.
+                `coords` lists the points of the polygon in order, with `lng` and `lat` in decimal degrees. The polygon is closed: the last point repeats the first.
+              example: '{"id":"geofence","type":"polygon","coords":[{"lng":6.4867,"lat":53.2619},{"lng":6.5420,"lat":53.2216},{"lng":6.4853,"lat":53.2709},{"lng":6.4867,"lat":53.2619}]}'
             geofenceEnabled:
+              deprecated: true
               type: boolean
-              description: Indicates if geofencing is enabled.
+              description: |-
+                Deprecated: use `POST /installations/{idSite}/geofence`.
+
+                Indicates if geofencing is enabled.
             alarmMonitoring:
               type: boolean
               description: Indicates if alarm monitoring is active.
@@ -96,6 +110,34 @@ post:
             required:
               - success
               - errors
+              - error_code
+    '422':
+      description: The request could not be processed, for example because the body is not JSON, a field may not be modified by this user, or a value failed validation.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                description: False as the request was unsuccessful.
+                type: boolean
+              error_code:
+                description: "`validation_error` when a value failed validation, `invalid_request` otherwise."
+                type: string
+              errors:
+                description: For a `validation_error`, the validation message per field name. For an `invalid_request`, a list of messages.
+                oneOf:
+                  - type: object
+                    additionalProperties:
+                      type: string
+                  - type: array
+                    items:
+                      type: string
+              error_message:
+                description: Set instead of `errors` when `lat` or `lng` is invalid.
+                type: string
+            required:
+              - success
               - error_code
     '404':
       description: Installation not found.

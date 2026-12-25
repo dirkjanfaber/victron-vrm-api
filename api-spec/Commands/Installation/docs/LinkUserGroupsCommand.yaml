@@ -3,7 +3,7 @@ post:
   summary: Link user groups to an installation
   description: Links one or more user groups to the specified installation with the given access levels. Requires full control or technician access on the installation.
   tags:
-    - Installations
+    - Access & Sharing
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

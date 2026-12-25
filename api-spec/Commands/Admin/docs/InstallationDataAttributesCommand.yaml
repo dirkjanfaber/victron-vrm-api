@@ -3,7 +3,7 @@ get:
   summary: Find installations by data attributes
   description: Returns a user's installations & last known value, matching up to five data-attribute conditions.
   tags:
-    - Installations
+    - Finding Installations
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: query

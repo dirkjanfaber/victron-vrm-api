@@ -9,7 +9,7 @@ post:
     using `siteGroupIds`, or both combined.
     Duplicate tag assignments are silently ignored.
   tags:
-    - Installations
+    - Installation Management
   parameters:
     - $ref: '../../../docs/components.yaml#/components/parameters/authorization'
     - name: idSite

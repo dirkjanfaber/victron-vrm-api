@@ -3,7 +3,7 @@ get:
   summary: List all access tokens for a user.
   description: Retrieves a list of all access token details for this user, excluding the actual token itself. Always returns tokens for the requesting user, never for another, regardless of account type.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser
@@ -30,29 +30,44 @@ get:
                   description: Token details, excluding actual token.
                   type: object
                   properties:
+                    idAccessToken:
+                      description: Token id.
+                      type: integer
                     name:
                       description: Token name.
                       type: string
-                    idAccessToken:
-                      description: Token id.
-                      type: string
                     createdOn:
                       description: Token creation timestamp, unix format.
-                      type: string
-                    scope:
-                      description: Token access scope.
-                      type: string
-                    expires:
+                      type: integer
+                    expiry:
                       description: Token expiry timestamp, unix format. If null, the token does not expire.
                       type:
                         - 'null'
-                        - string
+                        - integer
+                    lastSeen:
+                      description: Last time the token was used, unix format, whether or not it had expired. Updated at most once per minute. Null if never used.
+                      type:
+                        - 'null'
+                        - integer
+                    lastSuccessfulAuth:
+                      description: Last time the token authenticated successfully (before its expiry), unix format. Updated at most once per minute. Null if never used.
+                      type:
+                        - 'null'
+                        - integer
+                    scopes:
+                      description: Comma-separated, alphabetically sorted list of the token's scopes, or `full_access` for a token without scopes.
+                      type: string
+                      examples:
+                        - full_access
+                        - sites,user_settings
                   required:
-                    - name
                     - idAccessToken
+                    - name
                     - createdOn
-                    - scope
-                    - expires
+                    - expiry
+                    - lastSeen
+                    - lastSuccessfulAuth
+                    - scopes
             required:
               - success
               - tokens
@@ -66,9 +81,9 @@ get:
 post:
   operationId: users/idUser/accesstokens-post
   summary: Create an access token for a user.
-  description: Users can create personal access tokens for usage with external services. These tokens can be used as an alternative way of authentication against the VRM API. The token is returned, after which it is not possible to ever retrieve it again.
+  description: Users can create personal access tokens for usage with external services. These tokens can be used as an alternative way of authentication against the VRM API. The token is returned, after which it is not possible to ever retrieve it again. A token can optionally be limited to a set of scopes.
   tags:
-    - Users
+    - Account
   parameters:
     - $ref: '../../../../docs/components.yaml#/components/parameters/authorization'
     - name: idUser
@@ -85,23 +100,57 @@ post:
           type: object
           properties:
             name:
-              description: Access token name, must not already exist for this user.
+              description: Access token name, must not already exist for this user. At most 128 characters.
               type: string
             expiry:
-              description: Expiry timestamp
-              type: integer
+              description: Expiry timestamp, unix format. Must not be in the past. Pass null for a token that does not expire.
+              type:
+                - 'null'
+                - integer
+            scopes:
+              description: |
+                Limits the token to the endpoints of the given scopes. Omit or pass an empty list for a full-access token.
+                A scoped token can always call `/users/me`; any other endpoint outside its scopes is refused with a 403 and error code `insufficient_scope`.
+
+                - `sites`: `/installations/...` (except installation groups) and `/users/{idUser}/installations/...`
+                - `groups`: `/installations/groups/...`
+                - `teams`: `/users/groups/...`
+                - `user_settings`: `/users/{idUser}/info`, `/update`, `/settings`, `/notifications` and `/notification-channels`
+                - `mqtt`: `/auth/verifymqtt`
+
+                Scoped tokens cannot create new access tokens.
+              type: array
+              uniqueItems: true
+              items:
+                type: string
+                enum:
+                  - sites
+                  - user_settings
+                  - teams
+                  - groups
+                  - mqtt
           required:
             - name
+            - expiry
         examples:
           createToken:
-            summary: Creating a new token.
+            summary: Creating a full-access token that does not expire.
             value:
               name: MyNewToken
+              expiry: null
           createExpiringToken:
-            summary: Creating a new token.
+            summary: Creating a full-access token that expires.
             value:
               name: MyNewToken
               expiry: 1685992714
+          createScopedToken:
+            summary: Creating a token limited to sites and user settings.
+            value:
+              name: MyScopedToken
+              expiry: null
+              scopes:
+                - sites
+                - user_settings
   responses:
     '200':
       description: Token created successfully
@@ -114,11 +163,11 @@ post:
                 description: Whether the request was successful.
                 type: boolean
               token:
-                description: Generated access token.
-                type: integer
+                description: Generated access token. Only returned once, store it safely.
+                type: string
               idAccessToken:
                 description: Access token id.
-                type: string
+                type: integer
             required:
               - success
               - token
